@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Hospital System - Mint Edition</title>
+    
+    <!-- CDNs -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f9; overflow: hidden; margin: 0; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .view-section { display: none; width: 100%; height: 100%; }
+        .view-section.active { display: flex; }
+    </style>
+</head>
+<body class="flex flex-col lg:flex-row h-screen w-screen text-gray-800">
+
+    <!-- LEFT SIDEBAR (GLOBAL) -->
+    <aside class="w-full lg:w-20 bg-white shadow-[2px_0_15px_rgba(0,0,0,0.03)] flex lg:flex-col items-center py-4 lg:py-8 gap-6 lg:gap-8 justify-around lg:justify-start z-50 relative shrink-0">
+        <!-- Logo -->
+        <div class="text-teal-600 bg-teal-50 p-2 rounded-xl mb-0 lg:mb-4 transform transition-transform hover:scale-110">
+            <i data-lucide="heart-pulse" class="w-7 h-7" stroke-width="2.5"></i>
+        </div>
+        <!-- Menus -->
+        <div class="flex lg:flex-col gap-6 lg:gap-8 w-full items-center px-4 lg:px-0 overflow-x-auto hide-scrollbar">
+            <button onclick="navigate('home')" class="nav-btn active-nav p-2 rounded-xl transition-colors relative group bg-teal-50 text-teal-600 shrink-0" data-target="home">
+                <i data-lucide="home" class="w-[22px] h-[22px]"></i>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded hidden group-hover:lg:block whitespace-nowrap z-50">Dashboard</span>
+            </button>
+            <button onclick="navigate('calendar')" class="nav-btn p-2 rounded-xl transition-colors relative group text-gray-400 hover:text-teal-500 shrink-0" data-target="calendar">
+                <i data-lucide="calendar" class="w-[22px] h-[22px]"></i>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded hidden group-hover:lg:block whitespace-nowrap z-50">Calendar</span>
+            </button>
+            <button onclick="navigate('analytics')" class="nav-btn p-2 rounded-xl transition-colors relative group text-gray-400 hover:text-teal-500 shrink-0" data-target="analytics">
+                <i data-lucide="pie-chart" class="w-[22px] h-[22px]"></i>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded hidden group-hover:lg:block whitespace-nowrap z-50">Analytics</span>
+            </button>
+            <button onclick="navigate('messages')" class="nav-btn p-2 rounded-xl transition-colors relative group text-gray-400 hover:text-teal-500 shrink-0" data-target="messages">
+                <i data-lucide="message-square" class="w-[22px] h-[22px]"></i>
+                <div class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full"></div>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded hidden group-hover:lg:block whitespace-nowrap z-50">Messages</span>
+            </button>
+            <button onclick="navigate('profile')" class="nav-btn p-2 rounded-xl transition-colors relative group text-gray-400 hover:text-teal-500 shrink-0" data-target="profile">
+                <i data-lucide="user" class="w-[22px] h-[22px]"></i>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded hidden group-hover:lg:block whitespace-nowrap z-50">Profile</span>
+            </button>
+            <button onclick="navigate('settings')" class="nav-btn p-2 rounded-xl transition-colors relative group text-gray-400 hover:text-teal-500 shrink-0" data-target="settings">
+                <i data-lucide="settings" class="w-[22px] h-[22px]"></i>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded hidden group-hover:lg:block whitespace-nowrap z-50">Settings</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="flex-1 relative overflow-hidden flex">
+        
+        <!-- ==============================================
+             1. HOME / DASHBOARD VIEW 
+        ============================================== -->
+        <section id="view-home" class="view-section active flex-col lg:flex-row w-full h-full">
+            <main class="flex-1 p-6 lg:p-10 flex flex-col gap-8 overflow-y-auto custom-scrollbar pb-24 lg:pb-10">
+                <header class="animate-content">
+                    <h1 class="text-3xl font-bold text-gray-900" id="welcome-text">Dr. Andhika</h1>
+                    <p class="text-gray-500 mt-1 text-sm">Hi Doctor, let's take a closer look at your patients and appointments</p>
+                </header>
+
+                <!-- Current Patient -->
+                <section class="animate-content">
+                    <div class="flex justify-between items-end mb-4">
+                        <h2 class="text-xl font-bold text-gray-900">Current Patient</h2>
+                        <button class="text-sm font-semibold text-teal-600 hover:underline">See all history</button>
+                    </div>
+                    <div class="bg-white rounded-3xl p-2 shadow-sm border border-gray-100 flex flex-col md:flex-row gap-4 transition hover:shadow-md" id="current-patient-card">
+                        <!-- Rendered via JS -->
+                    </div>
+                </section>
+
+                <!-- Widgets -->
+                <section class="flex flex-col xl:flex-row gap-6 animate-content">
+                    <!-- Chart -->
+                    <div class="flex-[2] bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-bold text-gray-900 leading-tight">Visitors <br/>& Revenue</h2>
+                            <button class="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-gray-900 bg-gray-50 px-3 py-1.5 rounded-lg">
+                                This Week <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="relative h-48 w-full mt-4">
+                            <svg class="w-full h-full overflow-visible" viewBox="0 0 400 100" preserveAspectRatio="none">
+                                <!-- Revenue Line (Rose/Coral) -->
+                                <path id="chart-rev" d="M 0 80 C 40 80, 60 70, 80 85 C 100 100, 120 75, 160 85 C 200 95, 240 50, 280 65 C 320 80, 360 40, 400 50" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+                                <!-- Visitors Line (Mint Blue) -->
+                                <path id="chart-vis" d="M 0 60 C 40 60, 60 40, 80 45 C 100 50, 120 35, 160 45 C 200 55, 240 10, 280 25 C 320 40, 360 0, 400 10" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+                            </svg>
+                            <div class="absolute bottom-[-20px] left-0 right-0 flex justify-between text-xs text-gray-400 font-medium px-2">
+                                <span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span class="text-gray-800 font-bold bg-gray-100 px-2 rounded">26</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 mt-8 text-xs font-semibold text-gray-600">
+                            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full bg-teal-500"></div> Visitors</div>
+                            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div> Revenue</div>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="flex-1 bg-slate-800 rounded-3xl overflow-hidden flex flex-col relative text-white shadow-lg transform transition-transform hover:-translate-y-1">
+                        <div class="absolute top-0 right-0 w-full h-full overflow-hidden opacity-10 pointer-events-none">
+                            <svg viewBox="0 0 100 100" class="absolute top-[-20%] right-[-10%] w-[150%] h-[150%]">
+                                <path d="M0,50 Q25,25 50,50 T100,50 M0,60 Q25,35 50,60 T100,60 M0,70 Q25,45 50,70 T100,70" fill="none" stroke="white" stroke-width="0.5" />
+                            </svg>
+                        </div>
+                        <div class="p-8 flex-1 relative z-10">
+                            <div class="flex items-baseline gap-3 mb-4">
+                                <h3 class="text-5xl font-bold text-white" id="total-patients">0</h3>
+                                <span class="text-sm text-slate-300">Total patients<br/>this month</span>
+                            </div>
+                            <p class="text-sm text-slate-400 mt-6 leading-relaxed">26 patients cancelled<br/>their appointments this week</p>
+                        </div>
+                        <div class="bg-slate-900 p-6 flex justify-between items-end relative z-10">
+                            <div>
+                                <p class="text-xs text-teal-400 font-bold mb-1 uppercase tracking-wider">Revenue this month</p>
+                                <p class="text-2xl font-bold text-white" id="total-revenue">$0</p>
+                            </div>
+                            <button class="bg-teal-50 text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-teal-100 transition-colors shadow-sm">
+                                <i data-lucide="arrow-down" class="w-[18px] h-[18px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Right Sidebar: Appointments -->
+            <aside class="w-full lg:w-[400px] bg-[#0f172a] text-white flex flex-col h-full z-40 shrink-0 shadow-[-5px_0_20px_rgba(0,0,0,0.08)]">
+                <div class="p-8 pb-4 animate-content">
+                    <h2 class="text-2xl font-semibold mb-8 text-white">Upcoming<br/>Appointments</h2>
+                    <div class="flex justify-between items-center mb-8 relative border-b border-slate-700 pb-6 hide-scrollbar overflow-x-auto" id="date-selector">
+                        <!-- Dates rendered via JS -->
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-white" id="selected-date-text">Monday 26</h3>
+                        <span class="text-sm text-slate-300 bg-slate-800 px-3 py-1 rounded-full text-xs border border-slate-700">12 visitors</span>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto px-8 pb-24 lg:pb-8 custom-scrollbar" id="timeline-container">
+                    <!-- Timeline rendered via JS -->
+                </div>
+            </aside>
+        </section>
+
+        <!-- ==============================================
+             2. CALENDAR VIEW 
+        ============================================== -->
+        <section id="view-calendar" class="view-section flex-col p-6 lg:p-10 overflow-y-auto custom-scrollbar">
+            <header class="animate-content mb-8 flex justify-between items-end">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Master Schedule</h1>
+                    <p class="text-gray-500 mt-1 text-sm">Manage your monthly availability and shifts.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 flex items-center gap-2"><i data-lucide="chevron-left" class="w-4 h-4"></i> Prev</button>
+                    <button class="px-4 py-2 bg-teal-500 text-white rounded-lg text-sm font-medium hover:bg-teal-600 flex items-center gap-2">Next <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+            </header>
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex-1 animate-content flex flex-col">
+                <h2 class="text-xl font-bold text-gray-800 mb-6 text-center">October 2026</h2>
+                <div class="grid grid-cols-7 gap-4 text-center text-sm font-semibold text-gray-400 mb-4">
+                    <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+                </div>
+                <div class="grid grid-cols-7 gap-2 flex-1" id="calendar-grid">
+                    <!-- JS Grid -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             3. ANALYTICS VIEW 
+        ============================================== -->
+        <section id="view-analytics" class="view-section flex-col p-6 lg:p-10 overflow-y-auto custom-scrollbar">
+            <header class="animate-content mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Performance Analytics</h1>
+                <p class="text-gray-500 mt-1 text-sm">Deep dive into clinic statistics</p>
+            </header>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-content">
+                <div class="bg-gradient-to-br from-teal-400 to-cyan-600 p-6 rounded-3xl text-white shadow-md">
+                    <i data-lucide="users" class="w-8 h-8 mb-4 text-teal-100"></i>
+                    <h3 class="text-3xl font-bold mb-1">1,492</h3>
+                    <p class="text-teal-100 text-sm">Total Patients YTD</p>
+                </div>
+                <div class="bg-gradient-to-br from-rose-400 to-orange-500 p-6 rounded-3xl text-white shadow-md">
+                    <i data-lucide="activity" class="w-8 h-8 mb-4 text-rose-100"></i>
+                    <h3 class="text-3xl font-bold mb-1">84%</h3>
+                    <p class="text-rose-100 text-sm">Recovery Rate</p>
+                </div>
+                <div class="bg-gradient-to-br from-slate-700 to-slate-900 p-6 rounded-3xl text-white shadow-md">
+                    <i data-lucide="trending-up" class="w-8 h-8 mb-4 text-slate-300"></i>
+                    <h3 class="text-3xl font-bold mb-1">+12.5%</h3>
+                    <p class="text-slate-300 text-sm">Growth vs Last Month</p>
+                </div>
+            </div>
+            <div class="mt-8 bg-white p-8 rounded-3xl border border-gray-100 shadow-sm flex-1 animate-content min-h-[300px] flex items-center justify-center flex-col">
+                 <i data-lucide="bar-chart-2" class="w-16 h-16 text-gray-200 mb-4"></i>
+                 <p class="text-gray-400 font-medium">Detailed demographic charts loading...</p>
+                 <div class="w-full max-w-md h-2 bg-gray-100 rounded-full mt-4 overflow-hidden">
+                     <div class="h-full bg-teal-400 w-1/2 animate-[pulse_1s_ease-in-out_infinite]"></div>
+                 </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             4. MESSAGES VIEW 
+        ============================================== -->
+        <section id="view-messages" class="view-section bg-white m-6 lg:m-10 rounded-3xl shadow-sm border border-gray-100 overflow-hidden flex-col md:flex-row">
+            <!-- Sidebar -->
+            <div class="w-full md:w-1/3 border-r border-gray-100 flex flex-col bg-gray-50/50 animate-content h-full">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-xl font-bold text-gray-900 mb-4">Messages</h2>
+                    <div class="bg-white px-4 py-2 rounded-xl flex items-center gap-2 border border-gray-200 shadow-inner">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+                        <input type="text" placeholder="Search chats..." class="bg-transparent border-none outline-none text-sm w-full focus:ring-0">
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto custom-scrollbar p-4" id="chat-list">
+                    <!-- JS Chat List -->
+                </div>
+            </div>
+            <!-- Chat Window -->
+            <div class="w-full md:w-2/3 flex flex-col h-full animate-content">
+                <div class="p-6 border-b border-gray-100 flex items-center gap-4 bg-white">
+                    <img src="https://i.pravatar.cc/150?img=32" class="w-12 h-12 rounded-full border border-gray-100 shadow-sm" alt="Contact">
+                    <div>
+                        <h3 class="font-bold text-gray-900">Dr. Sarah Jenkins</h3>
+                        <p class="text-xs text-teal-500 font-medium flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span> Online</p>
+                    </div>
+                </div>
+                <div class="flex-1 p-6 overflow-y-auto custom-scrollbar bg-slate-50 flex flex-col gap-4">
+                    <div class="text-center text-xs text-gray-400 my-2">Today</div>
+                    <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm text-sm text-gray-700 w-3/4 border border-gray-100">
+                        Hi Andhika, can you cover my 10 AM shift tomorrow? I have a family emergency.
+                    </div>
+                    <div class="bg-teal-500 p-4 rounded-2xl rounded-tr-none shadow-md text-sm text-white w-3/4 self-end">
+                        Of course Sarah, no problem. Hope everything is alright! I'll update the roster.
+                    </div>
+                </div>
+                <div class="p-4 bg-white border-t border-gray-100">
+                    <div class="flex items-center gap-2 bg-gray-50 p-2 rounded-full border border-gray-200 focus-within:border-teal-300 transition-colors">
+                        <button class="p-2 text-gray-400 hover:text-teal-500 transition-colors"><i data-lucide="paperclip" class="w-5 h-5"></i></button>
+                        <input type="text" placeholder="Type your message..." class="flex-1 bg-transparent outline-none text-sm px-2">
+                        <button class="p-2 bg-teal-500 text-white rounded-full hover:bg-teal-600 transition-colors"><i data-lucide="send" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             5. PROFILE VIEW 
+        ============================================== -->
+        <section id="view-profile" class="view-section flex-col p-6 lg:p-10 overflow-y-auto custom-scrollbar items-center">
+            <div class="w-full max-w-3xl animate-content">
+                <header class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900">My Profile</h1>
+                </header>
+                <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 relative overflow-hidden">
+                    <div class="h-32 bg-gradient-to-r from-teal-400 to-cyan-500 absolute top-0 left-0 w-full"></div>
+                    <div class="relative mt-12 flex flex-col md:flex-row gap-8 items-start">
+                        <div class="relative group">
+                            <img src="https://i.pravatar.cc/150?img=60" class="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover bg-white" alt="Doctor">
+                            <div class="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow border border-gray-100 cursor-pointer text-teal-600 hover:bg-teal-50">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 pt-4">
+                            <h2 class="text-2xl font-bold text-gray-900">Dr. Andhika Pratama</h2>
+                            <p class="text-teal-600 font-medium">Senior Cardiologist</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-500 mb-1">Email</label>
+                                    <input type="text" value="andhika.p@hospital.med" disabled class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm text-gray-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-500 mb-1">Phone</label>
+                                    <input type="text" value="+62 812 3456 7890" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm text-gray-700 focus:border-teal-500 outline-none transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-500 mb-1">Department</label>
+                                    <input type="text" value="Cardiology Center, Floor 3" disabled class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm text-gray-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-500 mb-1">License No.</label>
+                                    <input type="text" value="MED-4928-1192" disabled class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm text-gray-700">
+                                </div>
+                            </div>
+                            <div class="mt-8 flex gap-4">
+                                <button class="px-6 py-2 bg-teal-500 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors shadow">Save Changes</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================
+             6. SETTINGS VIEW 
+        ============================================== -->
+        <section id="view-settings" class="view-section flex-col p-6 lg:p-10 overflow-y-auto custom-scrollbar items-center">
+            <div class="w-full max-w-3xl animate-content">
+                <header class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900">System Settings</h1>
+                </header>
+                <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 flex flex-col gap-6">
+                    
+                    <div class="flex items-center justify-between py-4 border-b border-gray-50">
+                        <div>
+                            <h3 class="font-bold text-gray-800">Push Notifications</h3>
+                            <p class="text-xs text-gray-500">Receive alerts for new appointments and messages.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" value="" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between py-4 border-b border-gray-50">
+                        <div>
+                            <h3 class="font-bold text-gray-800">Dark Mode</h3>
+                            <p class="text-xs text-gray-500">Toggle system appearance.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" value="" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between py-4 border-b border-gray-50">
+                        <div>
+                            <h3 class="font-bold text-gray-800 text-rose-600">Two-Factor Authentication</h3>
+                            <p class="text-xs text-gray-500">Add an extra layer of security to your account.</p>
+                        </div>
+                        <button class="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">Enable 2FA</button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MOCK DATA & APP LOGIC -->
+    <script>
+        // Force icons to load instantly
+        lucide.createIcons();
+
+        // --- 1. MOCK DATABASE ---
+        const appData = {
+            doctor: { name: "Dr. Andhika", role: "Cardiologist", totalPatients: 182, revenue: 9260.84 },
+            dates:[
+                { day: 'Sun', date: 25 }, { day: 'Mon', date: 26 }, { day: 'Tue', date: 27 },
+                { day: 'Wed', date: 28 }, { day: 'Thu', date: 29 }, { day: 'Fri', date: 30 }
+            ],
+            currentPatient: {
+                name: "Nicholas Amazon", time: "8:00 - 8:15", img: "11", lastVisit: "2 weeks ago",
+                vitals: { hr: 92, hrMax: 100, bp: 89, bpMax: 120 }
+            },
+            schedule:[
+                { time: "08:00 AM", type: "appointment", patients:[
+                    { name: "Nicholas Amazon", range: "8:00 - 8:15 am", img: "11", initials: "" },
+                    { name: "Logan Anderson", range: "8:16 - 8:30 am", img: "", initials: "LA", color: "bg-teal-500" }
+                ]},
+                { time: "08:30 AM", type: "break", label: "Have a Break" },
+                { time: "09:00 AM", type: "appointment", patients:[
+                    { name: "Leonard Campbell", range: "9:00 - 9:30 am", img: "12", initials: "" }
+                ]},
+                { time: "09:30 AM", type: "appointment", patients:[
+                    { name: "Harvey Roberts", range: "9:30 - 10:00 am", img: "33", initials: "" },
+                    { name: "Elnora Goodwin", range: "9:30 - 10:00 am", img: "", initials: "EG", color: "bg-rose-400", overlap: true }
+                ]}
+            ],
+            chats:[
+                { name: "Dr. Sarah Jenkins", preview: "Of course Sarah, no problem...", img: "32", time: "10:42 AM", unread: 0 },
+                { name: "Nurse Ratched", preview: "Patient in bed 4 needs attention.", img: "41", time: "09:15 AM", unread: 2 },
+                { name: "Admin Office", preview: "Your monthly roster is ready.", img: "68", time: "Yesterday", unread: 0 },
+            ]
+        };
+
+        // --- 2. RENDER FUNCTIONS ---
+        
+        function renderDashboard() {
+            // Stats
+            document.getElementById('total-patients').innerText = appData.doctor.totalPatients;
+            document.getElementById('total-revenue').innerText = "$" + appData.doctor.revenue.toLocaleString();
+
+            // Current Patient Card
+            const cp = appData.currentPatient;
+            document.getElementById('current-patient-card').innerHTML = `
+                <div class="flex-1 rounded-2xl bg-gradient-to-br from-teal-50/80 via-cyan-50/50 to-blue-50/50 p-6 flex flex-col items-center justify-center text-center">
+                    <img src="https://i.pravatar.cc/150?img=${cp.img}" class="w-16 h-16 rounded-full border-4 border-white shadow-sm mb-3">
+                    <h3 class="font-bold text-gray-900">${cp.name}</h3>
+                    <p class="text-sm text-gray-600 mb-4">${cp.time}</p>
+                    <span class="text-xs bg-white/80 px-3 py-1 rounded-full text-teal-700 font-medium border border-teal-100">Last visit ${cp.lastVisit}</span>
+                </div>
+                <div class="flex-1 p-6 flex flex-col justify-center border-b md:border-b-0 md:border-r border-gray-50 relative group">
+                    <div class="absolute inset-0 bg-teal-50/0 group-hover:bg-teal-50/50 rounded-2xl transition-colors z-0"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 text-gray-500 mb-2">
+                            <div class="bg-teal-50 p-1.5 rounded-lg"><i data-lucide="heart" class="w-4 h-4 text-teal-500"></i></div>
+                            <span class="text-sm font-medium text-gray-600">Heart Rate</span>
+                        </div>
+                        <div class="flex items-baseline gap-1 mb-4">
+                            <span class="text-4xl font-bold text-gray-900">${cp.vitals.hr}</span>
+                            <span class="text-gray-400 text-sm">/${cp.vitals.hrMax}<br/><span class="text-[10px] uppercase">PRbpm</span></span>
+                        </div>
+                        <svg class="w-full h-8" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0,10 L10,12 L20,5 L30,15 L40,8 L50,18 L60,2 L70,14 L80,6 L90,12 L100,10" fill="none" stroke="#14b8a6" stroke-width="2" /></svg>
+                    </div>
+                </div>
+                <div class="flex-1 p-6 flex flex-col justify-center relative group">
+                    <div class="absolute inset-0 bg-rose-50/0 group-hover:bg-rose-50/50 rounded-2xl transition-colors z-0"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 text-gray-500 mb-2">
+                            <div class="bg-rose-50 p-1.5 rounded-lg"><i data-lucide="droplet" class="w-4 h-4 text-rose-500"></i></div>
+                            <span class="text-sm font-medium text-gray-600">Blood Pressure</span>
+                        </div>
+                        <div class="flex items-baseline gap-1 mb-4">
+                            <span class="text-4xl font-bold text-gray-900">${cp.vitals.bp}</span>
+                            <span class="text-gray-400 text-sm">/${cp.vitals.bpMax}<br/><span class="text-[10px] uppercase">mmHg</span></span>
+                        </div>
+                        <svg class="w-full h-8" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0,15 Q25,5 50,15 T100,10" fill="none" stroke="#f43f5e" stroke-width="2" /></svg>
+                    </div>
+                </div>
+            `;
+
+            // Date Selector (Right sidebar is Dark Slate Theme)
+            const ds = document.getElementById('date-selector');
+            ds.innerHTML = appData.dates.map(d => `
+                <div onclick="selectDate(this, ${d.date}, '${d.day}')" class="date-btn flex flex-col items-center justify-center min-w-[3rem] h-16 rounded-full cursor-pointer transition-all duration-300 ${d.date === 26 ? 'bg-teal-400 text-slate-900 shadow-lg scale-110' : 'text-slate-400 hover:bg-slate-800'}">
+                    <span class="text-xs font-bold mb-1">${d.date}</span><span class="text-[10px] uppercase tracking-wider font-medium">${d.day}</span>
+                </div>
+            `).join('');
+
+            // Timeline
+            const tl = document.getElementById('timeline-container');
+            tl.innerHTML = appData.schedule.map(slot => {
+                const timeStr = slot.time.split(' ');
+                
+                if(slot.type === 'break') {
+                    return `
+                    <div class="flex gap-4 relative mb-6">
+                        <div class="w-12 text-xs text-slate-400 text-right pt-4 font-medium">${timeStr[0]}<br/><span class="text-[10px]">${timeStr[1]}</span></div>
+                        <div class="relative flex-1 pb-2">
+                            <div class="absolute left-[-22px] top-5 bottom-[-40px] w-px bg-slate-700"></div>
+                            <div class="absolute left-[-25px] top-5 w-1.5 h-1.5 rounded-full bg-slate-900 ring-2 ring-slate-600"></div>
+                            <div class="mt-2 h-12 rounded-full border border-slate-700/50 flex items-center justify-center text-sm text-slate-400 font-medium" style="background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,0.02) 10px, rgba(255,255,255,0.02) 20px)">${slot.label}</div>
+                        </div>
+                    </div>`;
+                }
+
+                let patHtml = slot.patients.map((p, idx) => {
+                    let avatar = p.img ? `<img src="https://i.pravatar.cc/150?img=${p.img}" class="w-10 h-10 rounded-full border border-gray-100">` : `<div class="w-10 h-10 rounded-full ${p.color} text-white flex items-center justify-center font-bold text-sm shadow-inner">${p.initials}</div>`;
+                    let extraClasses = p.overlap ? "bg-white/90 backdrop-blur-md text-gray-900 -mt-4 relative z-10 scale-[0.98] origin-top border border-slate-200" : "bg-white text-gray-800 relative z-20";
+                    let textClass = "text-gray-900";
+                    let subTextClass = "text-gray-500";
+                    
+                    return `
+                    <div class="${extraClasses} rounded-full p-2 pr-6 flex items-center gap-3 shadow-lg hover:shadow-xl transition-transform transform hover:scale-[1.02] cursor-pointer">
+                        ${avatar}
+                        <div>
+                            <h4 class="font-bold text-sm ${textClass}">${p.name}</h4>
+                            <p class="text-xs ${subTextClass} flex items-center gap-1">⌚ ${p.range}</p>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                return `
+                <div class="flex gap-4 relative ${slot.patients.length > 1 ? 'mb-2' : 'mb-6'}">
+                    <div class="w-12 text-xs text-slate-400 text-right pt-4 font-medium">${timeStr[0]}<br/><span class="text-[10px]">${timeStr[1]}</span></div>
+                    <div class="relative flex-1 pb-2">
+                        <div class="absolute left-[-22px] top-5 bottom-[-40px] w-px bg-slate-700 z-0"></div>
+                        <div class="absolute left-[-25px] top-5 w-1.5 h-1.5 rounded-full bg-teal-400 ring-4 ring-[#0f172a] z-10"></div>
+                        <div class="flex flex-col gap-[10px] relative z-20 mt-1">${patHtml}</div>
+                    </div>
+                </div>`;
+            }).join('');
+            
+            // Render newly injected HTML icons
+            lucide.createIcons();
+            
+            // Triggers line drawing animations
+            if(window.gsap) {
+                gsap.fromTo("#chart-rev", {strokeDashoffset: 1000}, {strokeDashoffset: 0, duration: 2, ease: "power2.out"});
+                gsap.fromTo("#chart-vis", {strokeDashoffset: 1000}, {strokeDashoffset: 0, duration: 2.5, ease: "power2.out", delay: 0.2});
+            }
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            let html = '';
+            for(let i=1; i<=31; i++) {
+                let hasAppt = (i % 4 === 0) ? '<div class="w-1.5 h-1.5 bg-teal-500 rounded-full mx-auto mt-1"></div>' : '';
+                let isToday = i === 26 ? 'bg-teal-500 text-white font-bold shadow-md transform scale-110' : 'bg-gray-50 text-gray-600 hover:bg-teal-50';
+                html += `<div class="aspect-square rounded-xl flex flex-col items-center justify-center cursor-pointer transition-colors ${isToday}">${i}${hasAppt}</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function renderMessages() {
+            const list = document.getElementById('chat-list');
+            list.innerHTML = appData.chats.map((c, i) => `
+                <div class="flex gap-3 p-3 rounded-xl cursor-pointer transition-colors ${i===0 ? 'bg-white shadow-sm border border-gray-100' : 'hover:bg-white/50'} mb-2">
+                    <div class="relative">
+                        <img src="https://i.pravatar.cc/150?img=${c.img}" class="w-10 h-10 rounded-full object-cover">
+                        ${c.unread ? `<div class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full border-2 border-white">${c.unread}</div>` : ''}
+                    </div>
+                    <div class="flex-1 overflow-hidden">
+                        <div class="flex justify-between items-center"><h4 class="text-sm font-bold text-gray-900 truncate">${c.name}</h4><span class="text-[10px] text-gray-400">${c.time}</span></div>
+                        <p class="text-xs text-gray-500 truncate mt-0.5">${c.preview}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 3. INTERACTION & ROUTING ---
+
+        window.selectDate = function(el, date, day) {
+            document.querySelectorAll('.date-btn').forEach(btn => {
+                btn.className = "date-btn flex flex-col items-center justify-center min-w-[3rem] h-16 rounded-full cursor-pointer transition-all duration-300 text-slate-400 hover:bg-slate-800";
+            });
+            el.className = "date-btn flex flex-col items-center justify-center min-w-[3rem] h-16 rounded-full cursor-pointer transition-all duration-300 bg-teal-400 text-slate-900 shadow-lg scale-110";
+            document.getElementById('selected-date-text').innerText = `${day === 'Thu' ? 'Thursday' : day === 'Tue' ? 'Tuesday' : day + 'day'} ${date}`;
+            
+            if(window.gsap) gsap.fromTo("#timeline-container", {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.4, ease: "power1.out"});
+        };
+
+        window.navigate = function(pageId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-50', 'text-teal-600', 'active-nav');
+                btn.classList.add('text-gray-400', 'hover:text-teal-500');
+            });
+            const activeBtn = document.querySelector(`.nav-btn[data-target="${pageId}"]`);
+            activeBtn.classList.remove('text-gray-400', 'hover:text-teal-500');
+            activeBtn.classList.add('bg-teal-50', 'text-teal-600', 'active-nav');
+
+            document.querySelectorAll('.view-section').forEach(view => {
+                view.classList.remove('active');
+            });
+
+            const activeView = document.getElementById(`view-${pageId}`);
+            activeView.classList.add('active');
+
+            if(pageId === 'calendar') renderCalendar();
+            if(pageId === 'messages') renderMessages();
+
+            if(window.gsap) {
+                gsap.fromTo(`#view-${pageId} .animate-content`, 
+                    { opacity: 0, y: 30 }, 
+                    { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power3.out" }
+                );
+            }
+        };
+
+        // --- 4. INITIALIZATION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            renderDashboard();
+            
+            // Only animate content blocks, safely skipping navigation bar
+            if(window.gsap) {
+                gsap.from("#view-home .animate-content", {
+                    y: 40, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power3.out"
+                });
+            }
+        });
+    </script>
+</body>
+</html>
